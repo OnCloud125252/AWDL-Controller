@@ -286,7 +286,8 @@ export default function Command() {
         <Action
           icon={Icon.AppWindowGrid2x2}
           title="Watched Apps"
-          shortcut={{ modifiers: ["cmd"], key: "w" }}
+          // Raycast reserves plain cmd+W for closing the window.
+          shortcut={{ modifiers: ["cmd", "shift"], key: "a" }}
           onAction={() =>
             launchCommand({
               name: "watched-apps",
