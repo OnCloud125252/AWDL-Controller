@@ -1,0 +1,56 @@
+# Builds the awdl-controller root daemon and packages it for release.
+#
+# make          -> build/awdl-controller (universal binary)
+# make package  -> build/awdl-controller-helper-v<N>.tar.gz and its SHA-256
+# make pin      -> print the constants to paste into src/lib/helper-release.ts
+
+HELPER_VERSION := $(shell sed -n 's/^#define HELPER_VERSION \([0-9][0-9]*\).*/\1/p' awdl-controller.c)
+
+CC := xcrun clang
+CFLAGS := -O2 -Wall -Wextra -arch arm64 -arch x86_64
+
+BUILD_DIR := build
+PACKAGE_NAME := awdl-controller-helper-v$(HELPER_VERSION)
+PACKAGE_DIR := $(BUILD_DIR)/$(PACKAGE_NAME)
+PACKAGE_FILE := $(BUILD_DIR)/$(PACKAGE_NAME).tar.gz
+
+PLIST := com.oncloud.awdl-controller.plist
+PAYLOAD := awdl-controller $(PLIST) install.sh uninstall.sh
+
+.PHONY: all package pin clean
+
+all: $(BUILD_DIR)/awdl-controller
+
+$(BUILD_DIR)/awdl-controller: awdl-controller.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -o $@ $<
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(PACKAGE_FILE): $(BUILD_DIR)/awdl-controller $(PLIST) install.sh uninstall.sh
+	rm -rf $(PACKAGE_DIR)
+	mkdir -p $(PACKAGE_DIR)
+	install -m 755 $(BUILD_DIR)/awdl-controller $(PACKAGE_DIR)/awdl-controller
+	install -m 644 $(PLIST) $(PACKAGE_DIR)/$(PLIST)
+	install -m 755 install.sh $(PACKAGE_DIR)/install.sh
+	install -m 755 uninstall.sh $(PACKAGE_DIR)/uninstall.sh
+	COPYFILE_DISABLE=1 tar -czf $@ -C $(PACKAGE_DIR) $(PAYLOAD)
+	rm -rf $(PACKAGE_DIR)
+
+package: $(PACKAGE_FILE)
+	@echo ""
+	@echo "package: $(PACKAGE_FILE)"
+	@echo "sha256:  $$(shasum -a 256 $(PACKAGE_FILE) | cut -d' ' -f1)"
+
+# The extension reads a local tarball through the same checksum and unpack code
+# it uses for a release download, so development needs no separate install path.
+pin: $(PACKAGE_FILE)
+	@echo ""
+	@echo "Paste into raycast/src/lib/helper-release.ts:"
+	@echo ""
+	@echo 'export const HELPER_VERSION = $(HELPER_VERSION);'
+	@echo 'export const HELPER_SOURCE = "$(abspath $(PACKAGE_FILE))";'
+	@echo 'export const HELPER_SHA256 = "'$$(shasum -a 256 $(PACKAGE_FILE) | cut -d' ' -f1)'";'
+
+clean:
+	rm -rf $(BUILD_DIR)

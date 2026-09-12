@@ -1,0 +1,82 @@
+{
+  "$schema": "https://www.raycast.com/schemas/extension.json",
+  "name": "awdl-controller",
+  "title": "AWDL Controller",
+  "description": "Block AWDL to stop Wi-Fi ping spikes. AirDrop, AirPlay, Handoff, Sidecar, and Universal Control stop while AWDL is blocked.",
+  "icon": "extension-icon.png",
+  "author": "alex_liao_oncloud",
+  "categories": ["System", "Developer Tools"],
+  "license": "MIT",
+  "commands": [
+    {
+      "name": "status",
+      "title": "AWDL Status",
+      "subtitle": "AWDL Controller",
+      "description": "Show the AWDL state and block, allow, or schedule it.",
+      "mode": "view",
+      "keywords": ["awdl", "airdrop", "wifi", "ping", "latency"]
+    },
+    {
+      "name": "toggle",
+      "title": "Toggle AWDL",
+      "subtitle": "AWDL Controller",
+      "description": "Flip between blocked and allowed.",
+      "mode": "no-view",
+      "keywords": ["awdl", "block", "allow"]
+    },
+    {
+      "name": "block-for",
+      "title": "Block AWDL for",
+      "subtitle": "AWDL Controller",
+      "description": "Block AWDL for a set time, then allow it again.",
+      "mode": "no-view",
+      "keywords": ["awdl", "timer", "temporary"],
+      "arguments": [
+        {
+          "name": "duration",
+          "type": "text",
+          "placeholder": "30m, 2h, 1h30m, or 17:30",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "menu-bar",
+      "title": "AWDL Menu Bar",
+      "subtitle": "AWDL Controller",
+      "description": "Show the AWDL state in the menu bar.",
+      "mode": "menu-bar",
+      "keywords": ["awdl", "menu", "status"]
+    }
+  ],
+  "preferences": [
+    {
+      "name": "acknowledgeTradeoffs",
+      "type": "checkbox",
+      "required": true,
+      "title": "Tradeoffs",
+      "label": "I understand that AirDrop, AirPlay, Handoff, Sidecar, and Universal Control stop while AWDL is blocked",
+      "description": "AWDL is the radio link behind these features. Blocking it turns them off until you allow AWDL again.",
+      "default": false
+    }
+  ],
+  "dependencies": {
+    "@raycast/api": "^1.104.12",
+    "@raycast/utils": "^1.19.1"
+  },
+  "devDependencies": {
+    "@raycast/eslint-config": "^1.0.11",
+    "@types/node": "22.13.10",
+    "@types/react": "19.0.10",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.5.4"
+  },
+  "scripts": {
+    "build": "ray build -e dist -o dist",
+    "dev": "ray develop",
+    "lint": "ray lint",
+    "lint:fix": "ray lint --fix",
+    "publish": "ray publish"
+  }
+}
