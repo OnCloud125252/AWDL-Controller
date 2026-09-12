@@ -43,9 +43,21 @@ async function runWithAdministratorPrivileges(command: string): Promise<void> {
 }
 
 /**
- * Downloads the pinned helper, then installs it as a root LaunchDaemon.
- * The same call updates an older helper, because install.sh replaces the
- * binary and reloads the daemon.
+ * A LaunchAgent belongs to the GUI session, so it must load as the user.
+ * Running this as root would register the agent in the wrong domain and
+ * NSWorkspace would never report an app launch.
+ */
+async function runAsUser(script: string, argument?: string): Promise<void> {
+  const parameters = argument === undefined ? [script] : [script, argument];
+  await execFileAsync("/bin/sh", parameters, {
+    timeout: ADMIN_TIMEOUT_MILLISECONDS,
+  });
+}
+
+/**
+ * Downloads the pinned build, then installs the root daemon and the per-user
+ * app watcher. The same call updates an older build, because both scripts
+ * replace their binary and reload their service.
  */
 export async function installHelper(): Promise<void> {
   const stagingDirectory = await downloadHelper();
@@ -54,13 +66,16 @@ export async function installHelper(): Promise<void> {
   await runWithAdministratorPrivileges(
     `/bin/sh ${quoteForShell(script)} ${quoteForShell(stagingDirectory)}`,
   );
+  await runAsUser(join(stagingDirectory, "install-agent.sh"), stagingDirectory);
 }
 
-/** Removes the daemon, its files, and its state. */
+/** Removes the daemon, the agent, their files, and the daemon state. */
 export async function uninstallHelper(): Promise<void> {
-  // The staged copy may be gone, so fetch it again to get uninstall.sh.
+  // The staged copy may be gone, so fetch it again to get the scripts.
   const stagingDirectory = await downloadHelper();
   const script = join(stagingDirectory, "uninstall.sh");
+
+  await runAsUser(join(stagingDirectory, "uninstall-agent.sh"));
 
   await runWithAdministratorPrivileges(`/bin/sh ${quoteForShell(script)}`);
 }

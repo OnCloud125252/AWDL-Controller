@@ -32,6 +32,10 @@ async function openStatus() {
   await launchCommand({ name: "status", type: LaunchType.UserInitiated });
 }
 
+async function openWatchedApps() {
+  await launchCommand({ name: "watched-apps", type: LaunchType.UserInitiated });
+}
+
 export default function Command() {
   const {
     data: status,
@@ -131,6 +135,12 @@ export default function Command() {
           title="Open AWDL Status"
           shortcut={{ modifiers: ["cmd"], key: "s" }}
           onAction={openStatus}
+        />
+        <MenuBarExtra.Item
+          icon={Icon.AppWindowGrid2x2}
+          title="Watched Apps"
+          shortcut={{ modifiers: ["cmd"], key: "w" }}
+          onAction={openWatchedApps}
         />
         <MenuBarExtra.Item
           icon={Icon.ArrowClockwise}

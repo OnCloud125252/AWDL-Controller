@@ -47,6 +47,14 @@
       "description": "Show the AWDL state in the menu bar.",
       "mode": "menu-bar",
       "keywords": ["awdl", "menu", "status"]
+    },
+    {
+      "name": "watched-apps",
+      "title": "Watched Apps",
+      "subtitle": "AWDL Controller",
+      "description": "Pick apps that block AWDL while they run.",
+      "mode": "view",
+      "keywords": ["awdl", "auto", "game", "app"]
     }
   ],
   "preferences": [

@@ -32,9 +32,38 @@ This project runs a small root daemon that puts the interface back down the mome
 | --- | --- |
 | AWDL Status | Show state. Block, allow, block for a set time, set the boot policy. |
 | Toggle AWDL | Flip between blocked and allowed. |
-| Block AWDL For | Block for `30m`, `2h`, `1h30m`, or until `17:30`. |
+| Block AWDL for | Block for `30m`, `2h`, `1h30m`, or until `17:30`. |
 | AWDL Menu Bar | Menu bar icon with the same actions. |
 | Watched Apps | Pick apps that block AWDL while they run. |
+
+## After a reboot
+
+The helper owns this setting. Choose it in **AWDL Status** under **After Reboot**.
+
+| Setting | What happens |
+| --- | --- |
+| Remember the last state | The helper restores the mode it had. A timed block that already ended becomes allowed. |
+| Always blocked | AWDL is blocked from boot. |
+| Always allowed | AWDL is allowed from boot. |
+
+## Watched apps
+
+Add an app in **Watched Apps**. The agent blocks AWDL while that app runs.
+When the app quits, the agent restores what you had before, so your own block is never undone.
+
+> [!NOTE]
+> This works for normal apps, which is what games and call apps are.
+> macOS does not report launches for menu bar only apps, so those cannot be watched.
+
+## Resource use
+
+Nothing polls.
+
+- The helper waits in `poll()` with no timeout unless a timed block is set.
+- The agent wakes only on an app launch, an app quit, or a change to the watched list.
+- The menu bar command has no refresh interval. It redraws when you click it or after an action.
+
+A timed block is the only timer, and the helper owns it.
 
 ## Uninstall
 
@@ -44,8 +73,19 @@ Run `Uninstall Helper` in the `AWDL Status` command.
 
 ```bash
 make -C helper package    # builds helper/build/ and the release tarball
-make -C helper stage      # puts the build where the extension expects it
+make -C helper pin        # prints the constants for src/lib/helper-release.ts
 cd raycast && bun install && bun run dev
+```
+
+The extension installs from the exact archive named in `raycast/src/lib/helper-release.ts`,
+and checks its SHA-256 first. That constant may be an https URL or a local path,
+so a development build and a release install run the same code.
+
+## Tests
+
+```bash
+sudo helper/verify-all.sh   # daemon behavior, then a real launchd install
+agent/test-agent.sh         # app watcher, against a mock helper, no root
 ```
 
 ## Credits

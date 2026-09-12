@@ -9,31 +9,48 @@ HELPER_VERSION := $(shell sed -n 's/^#define HELPER_VERSION \([0-9][0-9]*\).*/\1
 CC := xcrun clang
 CFLAGS := -O2 -Wall -Wextra -arch arm64 -arch x86_64
 
+SWIFTC := xcrun swiftc
+SWIFTFLAGS := -O
+AGENT_DIR := ../agent
+AGENT_PLIST := com.oncloud.awdl-app-watcher.plist
+
 BUILD_DIR := build
 PACKAGE_NAME := awdl-controller-helper-v$(HELPER_VERSION)
 PACKAGE_DIR := $(BUILD_DIR)/$(PACKAGE_NAME)
 PACKAGE_FILE := $(BUILD_DIR)/$(PACKAGE_NAME).tar.gz
 
 PLIST := com.oncloud.awdl-controller.plist
-PAYLOAD := awdl-controller $(PLIST) install.sh uninstall.sh
+PAYLOAD := awdl-controller $(PLIST) install.sh uninstall.sh \
+           awdl-app-watcher $(AGENT_PLIST) install-agent.sh uninstall-agent.sh
 
 .PHONY: all package pin clean
 
-all: $(BUILD_DIR)/awdl-controller
+all: $(BUILD_DIR)/awdl-controller $(BUILD_DIR)/awdl-app-watcher
 
 $(BUILD_DIR)/awdl-controller: awdl-controller.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -o $@ $<
 
+# swiftc cannot emit both slices at once, so build each and join them.
+$(BUILD_DIR)/awdl-app-watcher: $(AGENT_DIR)/awdl-app-watcher.swift | $(BUILD_DIR)
+	$(SWIFTC) $(SWIFTFLAGS) -target arm64-apple-macos13 -o $@.arm64 $<
+	$(SWIFTC) $(SWIFTFLAGS) -target x86_64-apple-macos13 -o $@.x86_64 $<
+	xcrun lipo -create -output $@ $@.arm64 $@.x86_64
+	rm -f $@.arm64 $@.x86_64
+
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
-$(PACKAGE_FILE): $(BUILD_DIR)/awdl-controller $(PLIST) install.sh uninstall.sh
+$(PACKAGE_FILE): $(BUILD_DIR)/awdl-controller $(BUILD_DIR)/awdl-app-watcher $(PLIST) install.sh uninstall.sh
 	rm -rf $(PACKAGE_DIR)
 	mkdir -p $(PACKAGE_DIR)
 	install -m 755 $(BUILD_DIR)/awdl-controller $(PACKAGE_DIR)/awdl-controller
 	install -m 644 $(PLIST) $(PACKAGE_DIR)/$(PLIST)
 	install -m 755 install.sh $(PACKAGE_DIR)/install.sh
 	install -m 755 uninstall.sh $(PACKAGE_DIR)/uninstall.sh
+	install -m 755 $(BUILD_DIR)/awdl-app-watcher $(PACKAGE_DIR)/awdl-app-watcher
+	install -m 644 $(AGENT_DIR)/$(AGENT_PLIST) $(PACKAGE_DIR)/$(AGENT_PLIST)
+	install -m 755 $(AGENT_DIR)/install-agent.sh $(PACKAGE_DIR)/install-agent.sh
+	install -m 755 $(AGENT_DIR)/uninstall-agent.sh $(PACKAGE_DIR)/uninstall-agent.sh
 	COPYFILE_DISABLE=1 tar -czf $@ -C $(PACKAGE_DIR) $(PAYLOAD)
 	rm -rf $(PACKAGE_DIR)
 

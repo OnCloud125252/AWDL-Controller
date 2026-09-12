@@ -5,7 +5,9 @@ import {
   Color,
   Detail,
   Icon,
+  LaunchType,
   confirmAlert,
+  launchCommand,
   showToast,
   Toast,
 } from "@raycast/api";
@@ -281,6 +283,17 @@ export default function Command() {
           ))}
         </ActionPanel.Submenu>
 
+        <Action
+          icon={Icon.AppWindowGrid2x2}
+          title="Watched Apps"
+          shortcut={{ modifiers: ["cmd"], key: "w" }}
+          onAction={() =>
+            launchCommand({
+              name: "watched-apps",
+              type: LaunchType.UserInitiated,
+            })
+          }
+        />
         <Action
           icon={Icon.ArrowClockwise}
           title="Refresh"
