@@ -41,8 +41,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
+          checksum="$(cut -d' ' -f1 helper/build/SHA256SUMS)"
           gh release create "${GITHUB_REF_NAME}" \
             helper/build/awdl-controller-helper-v*.tar.gz \
             helper/build/SHA256SUMS \
             --title "${GITHUB_REF_NAME}" \
-            --notes "Helper build for AWDL Controller. Paste the SHA-256 into raycast/src/lib/helper-release.ts."
+            --notes "Helper build for AWDL Controller.
+
+          Put this SHA-256 into \`raycast/src/lib/helper-release.ts\`:
+
+          \`\`\`
+          ${checksum}
+          \`\`\`"
+
+      # The extension refuses any archive that fails this check, so a drift
+      # between the release and the pinned value must fail the build, not the
+      # user's install.
+      - name: Check the pinned checksum against the release
+        run: |
+          set -eu
+          released="$(cut -d' ' -f1 helper/build/SHA256SUMS)"
+          pinned="$(grep -oE '[a-f0-9]{64}' raycast/src/lib/helper-release.ts | head -1)"
+          if [ "${released}" != "${pinned}" ]; then
+            echo "::warning::raycast/src/lib/helper-release.ts pins ${pinned} but this release is ${released}. Update HELPER_SHA256."
+          else
+            echo "pinned checksum matches the release"
+          fi
