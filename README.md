@@ -81,6 +81,23 @@ The extension installs from the exact archive named in `raycast/src/lib/helper-r
 and checks its SHA-256 first. That constant may be an https URL or a local path,
 so a development build and a release install run the same code.
 
+## Release a new helper
+
+1. Change `HELPER_VERSION` in `helper/awdl-controller.c`.
+2. Commit and push `main`.
+3. Tag and push. The tag number must match `HELPER_VERSION`.
+   ```bash
+   git tag -m "Helper build 2" helper-v2 && git push origin helper-v2
+   ```
+4. Wait for the `Release helper` job. It builds and publishes the archive.
+5. Copy the SHA-256 from the release notes into `raycast/src/lib/helper-release.ts`.
+6. Change `HELPER_VERSION` and `HELPER_SOURCE` in the same file. Commit.
+
+> [!IMPORTANT]
+> Pin the checksum of the **published** archive, not a local build.
+> A different Xcode makes a different binary, so a local build does not match.
+> The job prints a warning when the pinned value is wrong.
+
 ## Tests
 
 ```bash
