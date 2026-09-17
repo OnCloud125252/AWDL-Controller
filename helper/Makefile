@@ -4,7 +4,9 @@
 # make package  -> build/awdl-controller-helper-v<N>.tar.gz and its SHA-256
 # make pin      -> print the constants to paste into src/lib/helper-release.ts
 
-HELPER_VERSION := $(shell sed -n 's/^#define HELPER_VERSION \([0-9][0-9]*\).*/\1/p' awdl-controller.c)
+# The leading # of the C define is matched with a dot on purpose. A literal #
+# here starts a make comment, which truncates the $(shell ...) call.
+HELPER_VERSION := $(shell sed -n 's/^.define HELPER_VERSION \([0-9][0-9]*\).*/\1/p' awdl-controller.c)
 
 CC := xcrun clang
 CFLAGS := -O2 -Wall -Wextra -arch arm64 -arch x86_64
