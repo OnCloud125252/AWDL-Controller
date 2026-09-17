@@ -21,6 +21,9 @@ PACKAGE_NAME := awdl-controller-helper-v$(HELPER_VERSION)
 PACKAGE_DIR := $(BUILD_DIR)/$(PACKAGE_NAME)
 PACKAGE_FILE := $(BUILD_DIR)/$(PACKAGE_NAME).tar.gz
 
+# A fixed timestamp keeps the release archive repeatable.
+PACKAGE_TIMESTAMP := 202001010000.00
+
 PLIST := com.oncloud.awdl-controller.plist
 PAYLOAD := awdl-controller $(PLIST) install.sh uninstall.sh \
            awdl-app-watcher $(AGENT_PLIST) install-agent.sh uninstall-agent.sh
@@ -53,7 +56,14 @@ $(PACKAGE_FILE): $(BUILD_DIR)/awdl-controller $(BUILD_DIR)/awdl-app-watcher $(PL
 	install -m 644 $(AGENT_DIR)/$(AGENT_PLIST) $(PACKAGE_DIR)/$(AGENT_PLIST)
 	install -m 755 $(AGENT_DIR)/install-agent.sh $(PACKAGE_DIR)/install-agent.sh
 	install -m 755 $(AGENT_DIR)/uninstall-agent.sh $(PACKAGE_DIR)/uninstall-agent.sh
-	COPYFILE_DISABLE=1 tar -czf $@ -C $(PACKAGE_DIR) $(PAYLOAD)
+# The compiler output is already byte for byte repeatable, so pinning the
+# timestamps and the owner makes the whole archive repeatable. The checksum in
+# helper-release.ts then stays valid across rebuilds.
+	touch -t $(PACKAGE_TIMESTAMP) $(addprefix $(PACKAGE_DIR)/,$(PAYLOAD))
+# gzip -n keeps its own timestamp out of the header, which tar -z would set.
+	COPYFILE_DISABLE=1 COPYFILE_NOACL=1 tar --uid 0 --gid 0 --numeric-owner \
+		--no-mac-metadata --format ustar -cf - -C $(PACKAGE_DIR) $(PAYLOAD) \
+		| gzip -n -9 >$@
 	rm -rf $(PACKAGE_DIR)
 
 package: $(PACKAGE_FILE)

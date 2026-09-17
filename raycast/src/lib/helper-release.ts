@@ -15,4 +15,4 @@ export const HELPER_SOURCE =
   "https://github.com/OnCloud125252/AWDL-Controller/releases/download/helper-v1/awdl-controller-helper-v1.tar.gz";
 
 export const HELPER_SHA256 =
-  "5252fdc418820501b07914306f751d0e6a95426bd5b567fa9e83ccdab2be8078";
+  "7bfb38b9b2aeb044d59ad76b372eed141d3260b67f956072c2c95f2440be54eb";
