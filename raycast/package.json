@@ -6,7 +6,7 @@
   "icon": "extension-icon.png",
   "author": "alex_liao_oncloud",
   "categories": ["System", "Developer Tools"],
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "commands": [
     {
       "name": "status",
