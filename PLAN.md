@@ -15,7 +15,7 @@ A small root helper does the privileged work.
 After a one-time install, the extension talks to the helper without a password prompt.
 
 The repo is empty. Only `.agents/skills/` exists.
-Rules from the skills: the extension lives in `raycast/`, use `bun` only, every action needs a toast or HUD and a shortcut.
+Rules from the skills: the extension lives in `raycast/`, use `bun` (npm only creates the `package-lock.json` that `ray publish` needs), every action needs a toast or HUD and a shortcut.
 
 ## Decisions (agreed with the user)
 
