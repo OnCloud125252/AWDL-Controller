@@ -28,6 +28,13 @@ The API references describe `@raycast/api`. When one disagrees with the installe
 - **`interval` works only in `no-view` and `menu-bar` commands.** To preload data for a `view` command, use a second command that fills the shared `Cache`. See [performance.md](references/performance.md).
 - **Do not use sync calls such as `execSync` or `readdirSync` while a view is open.** They freeze the UI, even when cached data is on screen.
 
+## Feedback and shortcuts
+
+- **Every action shows its result.** In a view, use an `Animated` toast that changes to `Success`, and `showFailureToast` for an error.
+- **In a `no-view` command, use `showHUD`, also for an error.** No window is open, and Raycast turns a toast into a HUD there anyway.
+- **Call `confirmAlert` with `Alert.ActionStyle.Destructive` before a destructive action,** and give the action `Action.Style.Destructive`.
+- **Every action except the first one in the panel has a `shortcut`,** because Return runs the first one. Use ⌘R to refresh, ⌃X to remove one item, and ⇧⌘⌫ to clear all. `PLAN.md` lists the shortcuts of each command.
+
 ## Choose a component
 
 | Need | Use | Reference |
