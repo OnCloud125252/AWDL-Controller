@@ -10,12 +10,12 @@ The API references describe `@raycast/api`. When one disagrees with the installe
 ## `ray` CLI
 
 - **Run every command in `raycast/`.** `ray` reads the manifest from the current directory. In the repo root, `bunx ray` can also start a globally installed `ray` of another version.
-- **Use `bun`, except for the npm lockfile.** `ray publish` rejects an extension without `package-lock.json`. After a dependency change, run `npm install --package-lock-only` to refresh it.
+- **Use `bun`, except to publish.** The repo keeps only `bun.lock`, but `ray publish` rejects an extension without `package-lock.json`. Before you publish, run `npm install --package-lock-only` to create or refresh it.
 - **`-e dist` does not write to `dist/`.** It selects the build environment. Only `-o dist` sets the output path.
 - **Do not add `--skip-types` to a build.** It also skips the TypeScript check, so type errors pass.
 - **`author` must be a Raycast Store handle.** `ray lint` looks it up online and reports a 404 for an unknown one. Get the handle with `bunx ray login`, then `bunx ray profile`.
-- **`license` must be `MIT`.** `ray lint` reports any other value as `must be equal to constant`.
-- **Read the diff after `ray lint --fix`.** `@raycast/prefer-title-case` rewrites names and words, for example `Clean Up` to `Clean up`. Version 1 of `@raycast/eslint-config` also changes `TempChrome` to `Tempchrome`. To keep the text, put `// eslint-disable-next-line @raycast/prefer-title-case` above the `title` prop.
+- **`ray lint` accepts only `MIT` in `license`.** It reports any other value as `must be equal to constant`. The license is a decision of the owner, so do not change it to make lint pass.
+- **Read the diff after `ray lint --fix`.** `@raycast/prefer-title-case` rewrites names, for example `AWDL` to `Awdl`. To keep the text, put `// eslint-disable-next-line @raycast/prefer-title-case` above the `title` prop.
 
 ## React 19 types
 
