@@ -1,8 +1,10 @@
 # Package Structure Reference
 
-Every Raycast extension is a small npm package driven by `package.json` (the manifest) plus a `tsconfig.json` and optional preferences. This reference is **bun-only** — the global TempChrome rule forbids `npm`/`yarn`/`pnpm`.
+Every Raycast extension is a small npm package driven by `package.json` (the manifest) plus a `tsconfig.json` and optional preferences.
 
 ## `package.json` (opinionated template)
+
+The versions are the ones in `raycast/package.json`, for `@raycast/api` 1.104. Version 2 of `@raycast/eslint-config` uses a flat `eslint.config.js` instead of `.eslintrc.json`.
 
 ```json
 {
@@ -36,7 +38,7 @@ Every Raycast extension is a small npm package driven by `package.json` (the man
     "typescript": "^5.5.4"
   },
   "scripts": {
-    "build": "ray build --skip-types -e dist -o dist",
+    "build": "ray build -e dist -o dist",
     "dev": "ray develop",
     "lint:fix": "ray lint --fix",
     "lint": "ray lint",
@@ -44,16 +46,6 @@ Every Raycast extension is a small npm package driven by `package.json` (the man
   }
 }
 ```
-
-### Type version pinning (non-obvious footgun)
-
-`@raycast/api@1.104+` declares `@types/react: 19.0.10` and `@types/node: 22.13.10` as **exact** peer deps. Using `^18.x` on `@types/react` will break `ray build` with:
-
-```
-Type 'bigint' is not assignable to type 'ReactNode'
-```
-
-That is React 19's widened `ReactNode` colliding with React 18 types. Pin exact versions, not ranges.
 
 ## Commands
 
@@ -183,7 +175,7 @@ See also: [references/api/preferences.md](api/preferences.md).
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
-    "lib": ["ES2022"],
+    "lib": ["ES2023"],
     "module": "ES2022",
     "moduleResolution": "bundler",
     "noEmit": true,

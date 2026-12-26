@@ -15,7 +15,7 @@ A small root helper does the privileged work.
 After a one-time install, the extension talks to the helper without a password prompt.
 
 The repo is empty. Only `.agents/skills/` exists.
-Rules from the skills: the extension lives in `raycast/`, use `bun` only, every action needs a toast or HUD and a shortcut.
+Rules from the skills: the extension lives in `raycast/`, use `bun` (npm only creates the `package-lock.json` that `ray publish` needs), every action needs a toast or HUD and a shortcut.
 
 ## Decisions (agreed with the user)
 
@@ -219,7 +219,7 @@ Data: `useCachedPromise(getStatus)`.
 
 Metadata: Mode (tag, red = blocked, green = allowed), Interface (Up / Down), Blocked until, Interventions, After reboot, Helper version.
 
-Actions (per `raycast-ux-feedback` policy, all with toast + shortcut):
+Actions (all with toast + shortcut):
 
 | Action | Shortcut | Feedback |
 | --- | --- | --- |
@@ -289,9 +289,7 @@ On error: `showHUD` with the error text (no toast in no-view).
 
 - Event loop (`AF_ROUTE`, `RTM_IFINFO`, `SIOCSIFFLAGS`): `jamestut/awdlkiller` `awdlkiller.c`.
 - Admin dialog: `raycast/extensions` `extensions/flush-dns/src/sudoSupport.ts`.
-- Raycast patterns: `.agents/skills/raycast-extension/SKILL.md` and `.agents/skills/raycast-extension/references/api/menu-bar-commands.md`.
-- Toast and shortcut policy: `.agents/skills/raycast-ux-feedback/SKILL.md`.
-- `ray` CLI: `.agents/skills/ray/SKILL.md`.
+- Raycast patterns and `ray` CLI: `.agents/skills/raycast-extension/SKILL.md` and `.agents/skills/raycast-extension/references/api/menu-bar-commands.md`.
 - `@raycast/utils`: `useCachedPromise`, `showFailureToast`.
 
 ## Steps
