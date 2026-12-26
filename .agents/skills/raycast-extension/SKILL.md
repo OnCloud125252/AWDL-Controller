@@ -30,7 +30,7 @@ The API references describe `@raycast/api`. When one disagrees with the installe
 
 ## Feedback and shortcuts
 
-- **Every action shows its result.** In a view, use an `Animated` toast that changes to `Success`, and `showFailureToast` for an error.
+- **Every action shows its result.** In a view, use an `Animated` toast that changes to `Success`. For an error, hide it, then call `showFailureToast`.
 - **In a `no-view` command, use `showHUD`, also for an error.** No window is open, and Raycast turns a toast into a HUD there anyway.
 - **Call `confirmAlert` with `Alert.ActionStyle.Destructive` before a destructive action,** and give the action `Action.Style.Destructive`.
 - **Every action except the first one in the panel has a `shortcut`,** because Return runs the first one. Use ⌘R to refresh, ⌃X to remove one item, and ⇧⌘⌫ to clear all. `PLAN.md` lists the shortcuts of each command.
