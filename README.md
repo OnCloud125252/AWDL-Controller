@@ -104,7 +104,3 @@ so a development build and a release install run the same code.
 sudo helper/verify-all.sh   # daemon behavior, then a real launchd install
 agent/test-agent.sh         # app watcher, against a mock helper, no root
 ```
-
-## Credits
-
-The kernel event loop follows [jamestut/awdlkiller](https://github.com/jamestut/awdlkiller).
