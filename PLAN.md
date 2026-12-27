@@ -21,7 +21,7 @@ Rules from the skills: the extension lives in `raycast/`, use `bun` (npm only cr
 
 | Topic | Decision |
 | --- | --- |
-| Helper language | C. Extend the `jamestut/awdlkiller` loop. |
+| Helper language | C. One small daemon with a `poll()` loop. |
 | Install flow | "Install Helper" action inside Raycast. Downloads the helper from a GitHub Release, checks the SHA-256, then uses an admin password dialog. No binary ships inside the extension, so the Raycast Store can accept it. |
 | Commands | `AWDL Status` (view), `Toggle AWDL` (no-view), `Block AWDL For` (no-view + argument), `AWDL Menu Bar` (menu-bar), `Watched Apps` (view, phase 2). |
 | Auto-block per app | Phase 2. A user LaunchAgent watches app launch and quit events. Included in the steps. |
@@ -34,8 +34,7 @@ Rules from the skills: the extension lives in `raycast/`, use `bun` (npm only cr
 
 | Project | Approach | Take from it |
 | --- | --- | --- |
-| `jamestut/awdlkiller` | ~100 line C daemon. Listens on an `AF_ROUTE` socket for `RTM_IFINFO`. When `awdl0` gets `IFF_UP`, it clears the flag with `ioctl(SIOCSIFFLAGS)`. Runs as a LaunchDaemon. | The event loop. It reacts before the system finishes the AWDL channel scan. No polling. |
-| `oliverames/ping-warden` | Swift app + XPC helper, same `AF_ROUTE` idea. | Confirms the approach still works on current macOS. Too heavy for us (needs app bundle + code signing). |
+| `oliverames/ping-warden` | Swift app + XPC helper that listens on an `AF_ROUTE` socket. | Confirms that approach works on current macOS. Too heavy for us (needs app bundle + code signing). |
 | `raycast/extensions` `flush-dns/src/sudoSupport.ts` | `osascript -e 'on run argv … do shell script item 1 of argv with administrator privileges … end run' -- '<cmd>'`. | The admin password dialog. The command goes in `argv`, so no shell quoting problem. |
 | `raycast/extensions` `speedtest` | Downloads the Ookla CLI at runtime into `environment.supportPath`, then runs it. Store accepted it. | The download-at-runtime pattern. The Store rejects binaries inside `assets/`, but accepts a checked download. |
 
@@ -71,7 +70,7 @@ One process, one thread, `poll()` on two file descriptors.
 
 | Item | Detail |
 | --- | --- |
-| Route socket | `socket(AF_ROUTE, SOCK_RAW, 0)`, non-blocking. Same as `awdlkiller`. |
+| Route socket | `socket(AF_ROUTE, SOCK_RAW, 0)`, non-blocking. |
 | Control socket | `AF_UNIX` listener at `/var/run/awdl-controller.sock`. After `bind`: `chown root:admin`, `chmod 0660`. Unlink a stale socket file at start. |
 | ioctl socket | `AF_INET` datagram socket for `SIOCGIFFLAGS` / `SIOCSIFFLAGS`. |
 | Modes | `blocked`: keep `awdl0` down. `allowed`: do nothing. |
@@ -87,7 +86,7 @@ One process, one thread, `poll()` on two file descriptors.
 | Logging | `stderr` only. launchd redirects it to `/var/log/awdl-controller.log`. |
 | Version | `#define HELPER_VERSION 1`. Returned in every reply. |
 
-Drop the `setuid` code from `awdlkiller`. launchd already runs the daemon as root.
+Do not add `setuid` code. launchd already runs the daemon as root.
 
 ### Socket protocol
 
@@ -287,7 +286,6 @@ On error: `showHUD` with the error text (no toast in no-view).
 
 ## Reuse
 
-- Event loop (`AF_ROUTE`, `RTM_IFINFO`, `SIOCSIFFLAGS`): `jamestut/awdlkiller` `awdlkiller.c`.
 - Admin dialog: `raycast/extensions` `extensions/flush-dns/src/sudoSupport.ts`.
 - Raycast patterns and `ray` CLI: `.agents/skills/raycast-extension/SKILL.md` and `.agents/skills/raycast-extension/references/api/menu-bar-commands.md`.
 - `@raycast/utils`: `useCachedPromise`, `showFailureToast`.
@@ -295,7 +293,7 @@ On error: `showHUD` with the error text (no toast in no-view).
 ## Steps
 
 - [ ] 1. Root files: `.gitignore`, `README.md` skeleton.
-- [ ] 2. `helper/awdl-controller.c`: port the `awdlkiller` loop, add control socket, modes, state file, timed block, boot policy.
+- [ ] 2. `helper/awdl-controller.c`: the `AF_ROUTE` event loop, control socket, modes, state file, timed block, boot policy.
 - [ ] 3. `helper/Makefile`, plist, `install.sh`, `uninstall.sh`. Run `make -C helper package`. Confirm a universal binary and a tarball appear in `helper/build/`.
 - [ ] 4. Manual helper test with `sudo ./helper/build/awdl-controller` in a terminal and `nc -U /var/run/awdl-controller.sock` (see Verification).
 - [ ] 5. `raycast/` scaffold: `package.json`, `tsconfig.json`, `.eslintrc.json`, icon. `bun install`. Set `author` to the handle from `bunx ray profile`.

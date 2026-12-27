@@ -3,7 +3,7 @@
 // macOS re-raises awdl0 within a second of `ifconfig awdl0 down`, so a one-shot
 // command cannot hold it. This daemon reacts to kernel RTM_IFINFO messages and
 // clears IFF_UP again, which lands before the Wi-Fi card finishes its channel
-// scan. The event loop follows jamestut/awdlkiller.
+// scan.
 
 #include <sys/types.h>
 #include <sys/ioctl.h>
